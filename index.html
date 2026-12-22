@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enterprise Customer Value &amp; Migration Engine</title>
+<style>
+:root{--bg:#eef1f7;--card:#fff;--ink:#14213d;--mut:#5b6785;--line:#dbe1ee;--head:#101c3d;--acc:#3a56d4;--g:#11875d;--a:#b26a00;--r:#c9302c;--f:#e0561b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1224;--card:#141d36;--ink:#e8ecf8;--mut:#9aa6c4;--line:#27345a;--head:#080d1c;--acc:#8b9dff;--g:#45c995;--a:#f0ad45;--r:#ff7670;--f:#ff9055}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;padding:12px 20px}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}h1{font-size:18px;margin:0}header small{color:#b9c3e6}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:5px 11px}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.rail{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.rail button{text-align:left;font-size:12px}
+main{max-width:1180px;margin:auto;padding:20px}h2{font-size:26px;margin:4px 0 14px;letter-spacing:-.4px}h3{margin:0 0 8px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;min-width:0}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:14px}
+.k div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--mut)}.k b{display:block;font-size:25px;color:var(--ink)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.GREEN{color:var(--g);font-weight:700}.AMBER{color:var(--a);font-weight:700}.RED{color:var(--r);font-weight:700}.FIRE{color:var(--f);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px}svg{width:100%;height:auto}input[type=range]{width:100%;accent-color:var(--acc)}
+.track{display:flex;gap:3px;margin-bottom:12px}.track button{flex:1;padding:4px;font-size:11px}
+footer{color:var(--mut);padding:0 20px 24px;text-align:center}
+@media(max-width:700px){.rail{grid-template-columns:1fr 1fr}header{position:static}}
+</style></head><body>
+<header><div class="top"><div><h1>Enterprise Customer Value &amp; Migration Engine</h1><small>Recruit CRM · independent proposal by Madhu Poonacha · illustrative data</small></div>
+<div class="chips"><button id="prev" aria-label="Previous">←</button><button id="play">▶ Play</button><button id="next" aria-label="Next">→</button><button data-s="1" class="on">1×</button><button data-s="1.5">1.5×</button><button data-s="2">2×</button><button id="guard" class="on">Guardrails ON</button></div></div>
+<div class="rail" id="rail"></div></header>
+<main id="app"></main>
+<footer>Illustrative scenario data and hypotheses only; actual baselines to be confirmed in Days 1–30. Independent proposal; no company systems or data connected.<br>← → step · Space plays or pauses</footer>
+<script>
+const $=id=>document.getElementById(id);
+const stages=["SEE: the leadership view","PRE-SALES → MIGRATION","ONBOARDING → SUPPORT & SUCCESS","SUCCESS → RENEWAL","PROVE: concerns, case, plan"];
+/* day, stage, short, question, exit criteria */
+const C=[
+[-10,1,"Scope gate","Did we sell only what we can deliver?",["Entities, history and attachments in scope are listed","Every integration marked standard, custom or not supported","SLA, go-live date and named customer data champion signed","Post-sale owner approves deals of $50K ARR or more"]],
+[5,1,"Audit & map","Do we know what is in the old system?",["Record counts baselined: candidates, contacts, jobs, placements, notes","Custom fields and record owners mapped","Duplicate and stale-record rules agreed","Permissions and compliance needs captured"]],
+[18,1,"Trial load","Will the data survive the move?",["Counts reconcile at 99.5% or better per entity","Customer signs off 200 sampled records","Résumés, notes and activity history open correctly","Defect log has an owner and date per item"]],
+[32,1,"UAT","Can each desk do a real day’s work?",["Each desk completes source-to-placement test","Job boards, email, calendar, phone and back office tested","Role permissions verified","Rollback plan rehearsed"]],
+[43,1,"Go / no-go","Is it safe to cut over?",["Delta load reconciled after data freeze","No open Sev1 or Sev2 defects","Champion and owner sign go","Hypercare rota published across UK and US hours"]],
+[50,2,"Hypercare 1","Is anyone quietly falling back?",["Daily usage tracked desk by desk","Daily stand-up with champion","Sev1 response within 1 hour","First mood pulse from recruiters"]],
+[65,2,"Hypercare 3","Can they work without us?",["75% or more of recruiters active daily","Admin adds users and builds a report unaided","Ticket volume falling week on week","Low-usage desks get targeted retraining"]],
+[85,2,"Exit gate","Are support and success ready to own this?",["Usage, mood (7+/10) and defect criteria met","Reconciliation closed","Handover pack: history, open risks, contacts","If any item fails, Hypercare extends"]],
+[130,3,"Value QBR","Can the customer state the value?",["Placements and time-to-fill against their own baseline","Adoption by desk and feature","Success plan refreshed with sponsor","Expansion or reference fit recorded"]],
+[215,3,"T-150 review","Which renewals need action now?",["Every account has a FRAG band, owner and next action","Red and Fire reviewed weekly with leadership","Commercial terms and billing checked","Product gaps tied to the ARR they put at risk"]],
+[365,3,"Renewal","Renew, expand and refer?",["Renewal signed, multi-year offered","Seat growth agreed","Reference or case study requested","Lessons fed back into the scope gate"]]];
+/* key,label,occurs,caught,surfaces,healthHit,riskHit,delayDays,action */
+const R=[
+["scope","Unscoped integration promised",-10,-10,40,18,20,14,"Solution consultant re-scopes before signature"],
+["data","Duplicates, unmapped fields",5,5,44,22,25,21,"Cleanse and remap with champion"],
+["files","Résumés and notes dropped",18,18,52,18,22,14,"Fix loader, rerun and reconcile"],
+["sync","Job board or email sync fails",32,32,48,15,20,10,"Engineering fix, hold go/no-go"],
+["champ","Data champion leaves",30,32,70,14,18,10,"Sponsor names a deputy (agreed up front)"],
+["desk","Desks return to spreadsheets",52,65,130,20,22,0,"Desk-level retraining, champion shadowing"],
+["mood","Recruiters feel slowed down",55,65,150,14,18,0,"Workflow fixes, office hours, re-pulse"],
+["quiet","Owner or CEO goes quiet",140,170,300,15,20,0,"Executive sponsor outreach"],
+["bill","Overdue invoice, ticket spike",190,215,320,12,20,0,"Joint finance and support plan"]];
+let step=0,on=true,timer=null,speed=1,sel=new Set(["data","desk","quiet"]);
+const lab={use:10,place:10,adopt:75,mood:8,tick:0,over:0,quiet:20},biz={base:2400,cut:6,exp:14,cost:250};
+
+function sim(d,g){let h=88,r=8;R.forEach(x=>{if(!sel.has(x[0])||d<x[2])return;let w=1;if(g){w=d<x[3]?.3:d<x[3]+14?.5:0}h-=x[5]*w;r+=x[6]*w});h=Math.max(5,Math.round(h));r=Math.min(100,Math.round(r));return{h,r,b:band(h,r)}}
+function band(h,r){return r>=60&&h<45?"FIRE":r>=40||h<55?"RED":h>=75&&r<25?"GREEN":"AMBER"}
+function live(g){return 43+(g?0:R.filter(x=>sel.has(x[0])).reduce((s,x)=>s+x[7],0))}
+const tag=b=>`<span class="${b}">● ${b}</span>`;
+const table=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+const card=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`;
+const kpi=a=>`<div class="k">${a.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join("")}</div>`;
+
+function chart(day){const X=d=>30+(d+10)/375*740,Y=v=>190-v*1.7;
+const line=(g,col,dash)=>{let p="";for(let d=-10;d<=365;d+=3)p+=X(d)+","+Y(sim(d,g).h)+" ";return`<polyline fill="none" stroke="var(${col})" stroke-width="3" ${dash} points="${p}"/>`};
+return`<svg viewBox="0 0 790 215" role="img" aria-label="Health with and without guardrails"><g stroke="var(--line)">${[25,50,75].map(v=>`<path d="M30 ${Y(v)}H770"/>`).join("")}</g><g fill="var(--mut)" font-size="11">${[25,50,75].map(v=>`<text x="6" y="${Y(v)+4}">${v}</text>`).join("")}<text x="30" y="210">Pre-sale</text><text x="${X(43)}" y="210">Go-live</text><text x="${X(215)-20}" y="210">T-150</text><text x="725" y="210">Renewal</text></g>${line(false,"--r",'stroke-dasharray="7 5"')}${line(true,"--g","")}<path d="M${X(day)} 10V195" stroke="var(--acc)" stroke-width="2"/></svg><small><span class="GREEN">Solid: with guardrails</span> · <span class="RED">Dashed: without</span></small>`}
+
+function journey(){const c=C[step-1],d=c[0],s=sim(d,on),gl=live(on);
+const adopt=d<gl?"Not live":Math.max(20,Math.round(55+30*Math.min(1,(d-gl)/30)-(88-s.h)*.8))+"%";
+const log=R.filter(x=>sel.has(x[0])).map(x=>{const seen=on?x[3]:x[4],st=d<x[2]?"Not yet":d<seen?'<span class="RED">Hidden</span>':on?(d<x[3]+14?'<span class="AMBER">Being fixed</span>':'<span class="GREEN">Closed</span>'):'<span class="FIRE">Escalation</span>';return[x[1],"Day "+seen,st,on?x[8]:"Reactive firefight after the customer complains"]});
+const watch=[["Scope completeness","Champion named","Record reconciliation","Defect severity","Integration tests","Rollback readiness"],["Daily active recruiters by desk","Placements logged","Tickets and reopen rate","Mood pulse","Unaided admin tasks","Spreadsheet fallback"],["Usage against baseline","Placements trend","Sponsor silence","Overdue invoices","Seat use","Product gaps, competitor mentions"]][c[1]-1];
+return`<h2>${c[3]}</h2><div class="track">${C.map((x,i)=>`<button data-go="${i+1}" class="${i==step-1?"on":""}">${x[2]}</button>`).join("")}</div>
+<p>Northbridge Staffing (fictional): $100K ARR, leaving Bullhorn. Switch problems on or off and compare.</p><div class="chips">${R.map(x=>`<button data-risk="${x[0]}" class="${sel.has(x[0])?"on":""}">${x[1]}</button>`).join("")}</div><br>
+${kpi([["Day "+d,c[2]],[tag(s.b),"FRAG band"],[s.h+"/100","Health"],[s.r+"/100","Business risk"],["Day "+gl,"Go-live (target under 45)"],[adopt,"Daily recruiter usage"]])}
+<div class="grid">${card("Checkpoint exit criteria",table(["Must be true to move on"],c[4].map(x=>["☐ "+x])))}${card("Early-warning signals watched",table(["Signal"],watch.map(x=>[x])))}</div>
+<div class="grid">${card("Account health, pre-sale to renewal",chart(d))}${card("Risk log",log.length?table(["Problem","Seen","State","Action"],log):"No problems switched on.")}</div>
+${c[1]==3?frag():""}`}
+
+const sliders=[["use","Usage drop vs baseline %",0,60],["place","Placements drop %",0,60],["adopt","Feature adoption %",20,100],["mood","Recruiter mood /10",1,10],["tick","Open critical tickets",0,6],["over","Overdue, × monthly fee",0,2,.1],["quiet","Days since sponsor contact",0,120]];
+function fragOut(){const l=lab,cl=v=>Math.max(0,Math.min(1,v));const risk=Math.round(30*cl((l.use-8)/32)+25*cl((l.place-8)/32)+15*cl(l.over/1.5)+15*cl((l.quiet-30)/60)+15*cl(l.tick/3));const health=Math.round(40*l.adopt/100+35*cl((l.mood-3)/6)+25*(1-cl(l.tick/4)));const b=band(health,risk);
+return kpi([[tag(b),"Classification"],[health,"Health"],[risk,"Risk"]])+`<b>Next action:</b> ${{GREEN:"CSM: monthly check-in, ask for a reference.",AMBER:"CSM: recovery plan within 7 days.",RED:"Director: weekly review, sponsor call within 48 hours.",FIRE:"CEO and Director: same-day war room, daily update."}[b]}`}
+function frag(){return card("FRAG lab: move the signals",`<div class="grid"><div>${sliders.map(s=>`<label>${s[1]}: <b id="v_${s[0]}">${lab[s[0]]}</b><input type="range" data-lab="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]||1}" value="${lab[s[0]]}"></label>`).join("")}</div><div id="fo">${fragOut()}</div></div><small>Fire: risk 60+ and health under 45. Red: risk 40+ or health under 55. Green: health 75+ and risk under 25. Otherwise Amber. A churn notice is always Fire. Compare recent weeks with an earlier baseline; validate weights on real churn.</small>`)}
+
+function see(){return`<h2>Can we win firms from legacy platforms, get them live fast, and keep them?</h2>
+${kpi([["<45 days","Go-live goal (JD: 60)"],["92%+","Gross retention target"],["110%+","Net retention target"],["5+","Referenceable customers"]])}
+<div class="grid">${card("Enterprise portfolio (placeholder)",table(["Region","ARR","Accounts","Coverage"],[["North America","$1.35M","13","Named CSM, US hire"],["UK & Ireland","$0.70M","7","Named CSM"],["Europe","$0.35M","4","Pooled pod"],["Total","$2.4M","24","Baseline to be confirmed"]]))}
+${card("The recipe: three handoffs, one owner",table(["Handoff","Guardrail"],[["Pre-sales → Migration","Scope gate and five migration checkpoints"],["Onboarding → Success","4–6 week Hypercare with an exit gate"],["Success → Renewal","FRAG bands and a T-150 review"]])+"<p>Press Play to walk one account through all eleven checkpoints.</p>")}</div>`}
+
+function bizOut(){const b=biz,p=b.base*b.cut/100,e=b.base*b.exp/100;return kpi([["$"+Math.round(p)+"K","ARR protected"],["$"+Math.round(e)+"K","Expansion ARR"],["$"+Math.round(p+e-b.cost)+"K","Net of team and travel"]])}
+function prove(){return`<h2>What would worry the CEO, and how is each worry handled?</h2>
+<div class="card">${table(["Concern","Guardrail","What I have done before"],[
+["Migration fails or slips","Reconciliation, UAT, go/no-go, rollback","30/60/90 and data-migration playbooks across 300+ accounts; go-live under 45 days"],
+["Sales promises too much","Post-sale sign-off at the scope gate","Built a pre-sales and solutions function; scoped implementations at Replicon"],
+["Adoption drops after go-live","Desk-level usage, Hypercare exit gate","4–6 week Hypercare model"],
+["Churn arrives as a surprise","FRAG, named owner, weekly cadence","Designed FRAG; gross churn about 16% → 8%"],
+["Growth stalls","Value QBRs, whitespace, multi-year","110–115% NRR in steady-state enterprise cohorts; premium TAM $2.5M+"],
+["Product gaps lose firms","Backlog ranked by ARR at risk: permissions, reporting, integrations, security","Product partnership; 85% fewer tickets from one co-built tool"],
+["Recruitment tech is new to you","Shadow recruiting desks and study Bullhorn data in the first 30 days","Migration and integration method transfers; domain still to be learned"],
+["US and UK coverage","India, US, UK hiring; 6–8 travel weeks","Led a 70+ global organisation; 2 years onsite in Seattle"]])}</div><br>
+<div class="grid">${card("Business case",[["base","Enterprise ARR $K",500,10000,100],["cut","Churn reduction, points",1,12,1],["exp","Expansion %",0,30,1],["cost","Team and travel $K",100,800,10]].map(s=>`<label>${s[1]}: <b id="b_${s[0]}">${biz[s[0]]}</b><input type="range" data-biz="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}" value="${biz[s[0]]}"></label>`).join("")+`<div id="bo">${bizOut()}</div>`)}
+${card("Cohort hypothesis to test",table(["Cohort","ARR share","GRR","NRR"],[["Passed 60-day gate","80%","95%","118%"],["Delayed cutover","20%","83%","98%"],["Blended","100%","92.6%","114%"]]))}</div>
+<div class="grid">${card("Plan",table(["When","Outcome"],[["Days 1–30","Own every account, baseline, visit plan; shadow desks"],["Days 31–60","Health score and success plan per account; open-deal risks cleared"],["Days 61–90","Playbook live; first in-person visits"],["Months 4–6","Hire first US CSM; India migration specialist"],["Months 7–12","UK CSM; 92% GRR, 110% NRR, go-live within 60 days, 5+ references"]]))}
+${card("Three asks",table(["Ask"],[["Post-sale sign-off on deals of $50K ARR or more"],["A named customer data champion and deputy before kickoff"],["A standing T-150 executive risk review"]]))}</div>`}
+
+function render(){$("app").innerHTML=step==0?see():step==12?prove():journey();
+const cur=step==0?0:step==12?4:C[step-1][1];$("rail").innerHTML=stages.map((s,i)=>`<button data-go="${[0,1,6,9,12][i]}" class="${i==cur?"on":""}">${s}</button>`).join("");
+$("guard").textContent="Guardrails "+(on?"ON":"OFF");$("guard").className=on?"on":""}
+function go(n){step=(n+13)%13;render()}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="▶ Play"}
+function start(){stop();timer=setInterval(()=>{go(step+1);if(step==12)stop()},4500/speed);$("play").textContent="❚❚ Pause"}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(b.id=="prev"){stop();go(step-1)}else if(b.id=="next"){stop();go(step+1)}else if(b.id=="play"){if(timer)stop();else{if(step==12)go(0);start()}}
+else if(b.id=="guard"){on=!on;render()}else if(d.s){speed=+d.s;document.querySelectorAll("[data-s]").forEach(x=>x.className=x==b?"on":"");if(timer)start()}
+else if(d.go){stop();go(+d.go)}else if(d.risk){stop();sel.has(d.risk)?sel.delete(d.risk):sel.add(d.risk);render()}});
+document.addEventListener("input",e=>{const t=e.target,l=t.dataset.lab,z=t.dataset.biz;
+if(l){stop();lab[l]=+t.value;$("v_"+l).textContent=t.value;$("fo").innerHTML=fragOut()}
+if(z){biz[z]=+t.value;$("b_"+z).textContent=t.value;$("bo").innerHTML=bizOut()}});
+document.addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;if(e.key=="ArrowRight"){stop();go(step+1)}else if(e.key=="ArrowLeft"){stop();go(step-1)}else if(e.key==" "){e.preventDefault();$("play").click()}});
+render();
+</script></body></html>
